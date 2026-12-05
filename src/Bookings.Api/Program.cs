@@ -6,6 +6,7 @@ using Bookings.Api.Middleware;
 using Bookings.Application;
 using Bookings.Infrastructure;
 using Bookings.Infrastructure.Persistence;
+using Bookings.Infrastructure.Persistence.Seeding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
@@ -66,6 +67,11 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup")) {
     using IServiceScope scope = app.Services.CreateScope();
     BookingsDbContext dbContext = scope.ServiceProvider.GetRequiredService<BookingsDbContext>();
     await dbContext.Database.MigrateAsync();
+}
+
+if (app.Configuration.GetValue<bool>("Database:SeedOnStartup")) {
+    using IServiceScope scope = app.Services.CreateScope();
+    await scope.ServiceProvider.SeedBookingsAsync();
 }
 
 // ───────────── 3. Pipeline HTTP (el orden importa) ─────────────
