@@ -1,6 +1,7 @@
 ﻿using Bookings.Application.Abstractions;
 using Bookings.Domain.Repositories;
 using Bookings.Infrastructure.Persistence;
+using Bookings.Infrastructure.Persistence.Queries;
 using Bookings.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -18,6 +19,7 @@ namespace Bookings.Infrastructure
 
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IBookingReadService, BookingReadService>();
 
             return services;
         }

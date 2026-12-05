@@ -1,4 +1,6 @@
-﻿using Bookings.Application.Bookings.Create;
+﻿using Bookings.Api.Errors;
+using Bookings.Application.Bookings.Create;
+using Bookings.Application.Bookings.GetById;
 using Mediator;
 
 namespace Bookings.Api.Endpoints
@@ -15,6 +17,12 @@ namespace Bookings.Api.Endpoints
                 .Produces(StatusCodes.Status201Created)
                 .ProducesValidationProblem();
 
+            group.MapGet("/{id:guid}", GetBookingById)
+                .WithName(GetBookingByIdRouteName)
+                .Produces<BookingDetailsDto>()
+                .ProducesProblem(StatusCodes.Status400BadRequest)
+                .ProducesProblem(StatusCodes.Status404NotFound);
+
             return app;
         }
 
@@ -24,6 +32,18 @@ namespace Bookings.Api.Endpoints
             Guid id = await sender.Send(command, cancellationToken);
 
             return Results.CreatedAtRoute(GetBookingByIdRouteName, new { id }, new { id });
+        }
+
+        private static async Task<IResult> GetBookingById(Guid id, ISender sender, CancellationToken cancellationToken) {
+            BookingDetailsDto? booking = await sender.Send(new GetBookingByIdQuery(id), cancellationToken);
+
+            if (booking is null)
+                return Results.Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "La reserva no existe",
+                    extensions: new Dictionary<string, object?> { ["code"] = ApiErrorCodes.BookingNotFound });
+
+            return Results.Ok(booking);
         }
     }
 }

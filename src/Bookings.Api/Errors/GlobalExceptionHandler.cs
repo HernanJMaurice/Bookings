@@ -1,4 +1,5 @@
 ﻿using Bookings.Api.Middleware;
+using Bookings.Application.Exceptions;
 using Bookings.Domain.DomainExceptions;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
@@ -24,6 +25,7 @@ namespace Bookings.Api.Errors
                 ValidationException validation => FromValidation(validation),
                 BadHttpRequestException badRequest => FromBadRequest(badRequest),
                 DomainException domain => FromDomain(domain),
+                BookingNotFoundException notFound => FromNotFound(notFound),
                 _ => FromUnexpected(exception)
             };
 
@@ -83,6 +85,18 @@ namespace Bookings.Api.Errors
             problem.Extensions["code"] = exception.Code;
             return problem;
         }
+
+        // Command sobre una reserva que no existe → 404 (las queries devuelven null y el 404 lo arma el endpoint)
+        private static ProblemDetails FromNotFound(BookingNotFoundException exception) {
+            ProblemDetails problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status404NotFound,
+                Title = exception.Message
+            };
+            problem.Extensions["code"] = ApiErrorCodes.BookingNotFound;
+            return problem;
+        }
+
         // Bug → 500 sin detalles internos (sí se loguea)
         private ProblemDetails FromUnexpected(Exception exception) {
             _logger.LogError(exception, "Unhandled exception");
