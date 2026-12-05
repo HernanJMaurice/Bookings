@@ -15,7 +15,9 @@ namespace Bookings.Infrastructure
             string connectionString = configuration.GetConnectionString("Bookings")
                 ?? throw new InvalidOperationException("Falta la cadena de conexión 'Bookings' en la configuración.");
 
-            services.AddDbContext<BookingsDbContext>(options => options.UseNpgsql(connectionString));
+            services.AddDbContext<BookingsDbContext>(options => options.UseNpgsql(
+                connectionString,
+                npgsql => npgsql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(2), errorCodesToAdd: null)));
 
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();

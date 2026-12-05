@@ -13,6 +13,13 @@ using System.Text.Json.Serialization;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+// Consola con hora (UTC) y scopes: así cada línea muestra cuándo pasó y su CorrelationId
+builder.Logging.AddSimpleConsole(options => {
+    options.TimestampFormat = "HH:mm:ss.fff ";
+    options.UseUtcTimestamp = true;
+    options.IncludeScopes = true;
+});
+
 // ───────────── 1. Registro de servicios (DI) ─────────────
 
 // Mediator: genera el registro de los handlers. Scoped porque usan el repositorio.
@@ -35,7 +42,11 @@ builder.Services.ConfigureHttpJsonOptions(options => {
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 
 // Errores → ProblemDetails
-builder.Services.AddProblemDetails();
+// Todo error lleva la extensión "code" (§7), también los que no pasan por GlobalExceptionHandler (404/405/415 de UseStatusCodePages)
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context => {
+    if (!context.ProblemDetails.Extensions.ContainsKey("code"))
+        context.ProblemDetails.Extensions["code"] = ApiErrorCodes.ForStatus(context.ProblemDetails.Status ?? context.HttpContext.Response.StatusCode);
+});
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 // Swagger

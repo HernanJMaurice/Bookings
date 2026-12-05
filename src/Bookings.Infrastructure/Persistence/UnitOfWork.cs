@@ -2,6 +2,7 @@
 using Bookings.Application.Exceptions;
 using Bookings.Domain.DomainExceptions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 
 namespace Bookings.Infrastructure.Persistence
@@ -25,6 +26,10 @@ namespace Bookings.Infrastructure.Persistence
             // La restricción de exclusión rechazó dos Confirmed solapadas del mismo recurso.
             catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation }) {
                 throw new OverlapException();
+            }
+            // Se agotaron los reintentos ante un error transitorio (por ejemplo, deadlocks seguidos): conflicto de concurrencia, no un bug.
+            catch (RetryLimitExceededException ex) {
+                throw new ConcurrencyConflictException(ex);
             }
         }
     }
