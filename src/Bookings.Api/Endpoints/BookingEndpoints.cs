@@ -31,6 +31,14 @@ namespace Bookings.Api.Endpoints
                 .ProducesProblem(StatusCodes.Status409Conflict)
                 .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
+            group.MapPost("/{id:guid}/cancel", CancelBooking)
+                .WithName("CancelBooking")
+                .Produces(StatusCodes.Status200OK)
+                .ProducesValidationProblem()
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status409Conflict)
+                .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
             return app;
         }
 
@@ -56,6 +64,13 @@ namespace Bookings.Api.Endpoints
 
         private static async Task<IResult> ConfirmBooking(Guid id, ISender sender, CancellationToken cancellationToken) {
             await sender.Send(new ConfirmBookingCommand(id), cancellationToken);
+
+            return Results.Ok();
+        }
+
+        // El body es opcional: al ser nullable, Minimal API acepta la petición sin body (request = null).
+        private static async Task<IResult> CancelBooking(Guid id, CancelBookingRequest? request, ISender sender, CancellationToken cancellationToken) {
+            await sender.Send(new CancelBookingCommand(id, request?.Reason), cancellationToken);
 
             return Results.Ok();
         }
