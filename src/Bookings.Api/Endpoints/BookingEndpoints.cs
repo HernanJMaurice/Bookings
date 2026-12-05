@@ -1,4 +1,6 @@
 ﻿using Bookings.Api.Errors;
+using Bookings.Application.Bookings.Cancel;
+using Bookings.Application.Bookings.Confirm;
 using Bookings.Application.Bookings.Create;
 using Bookings.Application.Bookings.GetById;
 using Mediator;
