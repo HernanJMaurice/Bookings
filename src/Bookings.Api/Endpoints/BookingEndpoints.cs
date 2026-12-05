@@ -3,6 +3,8 @@ using Bookings.Application.Bookings.Cancel;
 using Bookings.Application.Bookings.Confirm;
 using Bookings.Application.Bookings.Create;
 using Bookings.Application.Bookings.GetById;
+using Bookings.Application.Bookings.GetList;
+using Bookings.Application.Common;
 using Mediator;
 
 namespace Bookings.Api.Endpoints
@@ -17,6 +19,11 @@ namespace Bookings.Api.Endpoints
             group.MapPost("/", CreateBooking)
                 .WithName("CreateBooking")
                 .Produces(StatusCodes.Status201Created)
+                .ProducesValidationProblem();
+
+            group.MapGet("/", GetBookings)
+                .WithName("GetBookings")
+                .Produces<PagedResult<BookingListItemDto>>()
                 .ProducesValidationProblem();
 
             group.MapGet("/{id:guid}", GetBookingById)
@@ -50,6 +57,20 @@ namespace Bookings.Api.Endpoints
             Guid id = await sender.Send(command, cancellationToken);
 
             return Results.CreatedAtRoute(GetBookingByIdRouteName, new { id }, new { id });
+        }
+
+        private static async Task<IResult> GetBookings([AsParameters] GetBookingsRequest request, ISender sender, CancellationToken cancellationToken) {
+            GetBookingsQuery query = new GetBookingsQuery(
+                request.ResourceId,
+                request.From?.Value,
+                request.To?.Value,
+                request.Page ?? GetBookingsQuery.DefaultPage,
+                request.PageSize ?? GetBookingsQuery.DefaultPageSize,
+                request.Sort);
+
+            PagedResult<BookingListItemDto> result = await sender.Send(query, cancellationToken);
+
+            return Results.Ok(result);
         }
 
         private static async Task<IResult> GetBookingById(Guid id, ISender sender, CancellationToken cancellationToken) {

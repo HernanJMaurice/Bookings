@@ -2,8 +2,8 @@
 using Bookings.Application.Bookings.GetById;
 using Bookings.Application.Bookings.GetList;
 using Bookings.Application.Common;
-using Bookings.Domain.Abstractions;
 using Bookings.Domain;
+using Bookings.Domain.Abstractions;
 using Bookings.Domain.DomainExceptions;
 
 namespace Bookings.Application.Tests.Bookings.GetById

@@ -1,3 +1,4 @@
+using Bookings.Api.Binding;
 using Bookings.Api.Endpoints;
 using Bookings.Api.Errors;
 using Bookings.Api.Json;
@@ -6,6 +7,7 @@ using Bookings.Application;
 using Bookings.Infrastructure;
 using Bookings.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
@@ -37,7 +39,11 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options => {
+    // Las fechas de la query string (IsoDateTimeOffset) se muestran como texto date-time, no como objeto
+    options.MapType<IsoDateTimeOffset>(() => new OpenApiSchema { Type = "string", Format = "date-time" });
+    options.MapType<IsoDateTimeOffset?>(() => new OpenApiSchema { Type = "string", Format = "date-time", Nullable = true });
+});
 
 // CORS: orígenes permitidos desde appsettings
 string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];

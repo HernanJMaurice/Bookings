@@ -1,4 +1,5 @@
-﻿using Bookings.Api.Middleware;
+﻿using Bookings.Api.Json;
+using Bookings.Api.Middleware;
 using Bookings.Application.Exceptions;
 using Bookings.Domain.DomainExceptions;
 using FluentValidation;
@@ -23,7 +24,7 @@ namespace Bookings.Api.Errors
             ProblemDetails problemDetails = exception switch
             {
                 ValidationException validation => FromValidation(validation),
-                BadHttpRequestException badRequest => FromBadRequest(badRequest),
+                BadHttpRequestException badRequest => FromBadRequest(badRequest, httpContext.Request.Method),
                 DomainException domain => FromDomain(domain),
                 BookingNotFoundException notFound => FromNotFound(notFound),
                 ConcurrencyConflictException conflict => FromConcurrencyConflict(conflict),
@@ -58,8 +59,30 @@ namespace Bookings.Api.Errors
             return problem;
         }
 
-        // JSON roto, tipos incorrectos o fecha sin offset → 400 con code propio
-        private static ProblemDetails FromBadRequest(BadHttpRequestException exception) {
+        // JSON roto, tipos incorrectos o fecha sin offset → 400 con code propio.
+        // Body (JSON, o POST/PUT/PATCH) → request.invalid_body; URL de un GET/DELETE → request.invalid_query (decisión 78).
+        // Se distingue por método y no por el texto de la excepción: los mensajes de Minimal APIs están en inglés y pueden cambiar.
+        private static ProblemDetails FromBadRequest(BadHttpRequestException exception, string method) {
+            bool isBodyError = exception.InnerException is JsonException
+                || HttpMethods.IsPost(method)
+                || HttpMethods.IsPut(method)
+                || HttpMethods.IsPatch(method);
+
+            return isBodyError ? FromInvalidBody(exception) : FromInvalidQuery();
+        }
+
+        private static ProblemDetails FromInvalidQuery() {
+            ProblemDetails problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "La URL de la petición tiene parámetros no válidos",
+                Detail = $"Revisa los parámetros: las fechas en ISO 8601 con offset ({IsoDateTimeOffsetFormat.Example}; en la URL el '+' se escribe %2B) y page/pageSize numéricos."
+            };
+            problem.Extensions["code"] = ApiErrorCodes.InvalidQuery;
+            return problem;
+        }
+
+        private static ProblemDetails FromInvalidBody(BadHttpRequestException exception) {
             ProblemDetails problem = new ProblemDetails
             {
                 Status = StatusCodes.Status400BadRequest,
