@@ -1,0 +1,81 @@
+using Bookings.Api.Endpoints;
+using Bookings.Api.Errors;
+using Bookings.Api.Json;
+using Bookings.Api.Middleware;
+using Bookings.Application;
+using Bookings.Infrastructure;
+using Bookings.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
+
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+// ───────────── 1. Registro de servicios (DI) ─────────────
+
+// Mediator: genera el registro de los handlers. Scoped porque usan el repositorio.
+builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
+
+// Cada capa registra lo suyo
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+
+// Reloj real (en los tests se reemplaza por uno falso)
+builder.Services.AddSingleton(TimeProvider.System);
+
+// JSON: enums como texto ("Pending") y fechas obligatoriamente con offset
+builder.Services.ConfigureHttpJsonOptions(options => {
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    options.SerializerOptions.Converters.Add(new StrictDateTimeOffsetConverter());
+});
+
+// Minimal APIs: lanzar BadHttpRequestException (JSON roto) también fuera de Development, para responder con ProblemDetails
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
+
+// Errores → ProblemDetails
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+// Swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// CORS: orígenes permitidos desde appsettings
+string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options =>
+    options.AddPolicy("Frontend", policy => policy
+        .WithOrigins(allowedOrigins)
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .WithExposedHeaders("Location", "X-Correlation-Id")));   // para que el frontal pueda leerlas
+
+// Health checks (RabbitMQ se suma en F6)
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<BookingsDbContext>();
+
+WebApplication app = builder.Build();
+
+// ───────────── 2. Migraciones al arrancar (solo si la configuración lo activa) ─────────────
+// Development y docker-compose: true. Producción: false, y se migra en el despliegue (script o bundle).
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup")) {
+    using IServiceScope scope = app.Services.CreateScope();
+    BookingsDbContext dbContext = scope.ServiceProvider.GetRequiredService<BookingsDbContext>();
+    await dbContext.Database.MigrateAsync();
+}
+
+// ───────────── 3. Pipeline HTTP (el orden importa) ─────────────
+app.UseMiddleware<CorrelationIdMiddleware>(); // primero: así hasta los logs de errores llevan el CorrelationId
+app.UseExceptionHandler();                    // atrapa todo lo que venga después y lo convierte en ProblemDetails
+app.UseStatusCodePages();                     // errores sin cuerpo (404 de ruta, 405…) → ProblemDetails
+
+if (app.Environment.IsDevelopment()) {
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseCors("Frontend");
+
+// ───────────── 4. Endpoints ─────────────
+app.MapHealthChecks("/health");
+app.MapBookingEndpoints();
+
+app.Run();

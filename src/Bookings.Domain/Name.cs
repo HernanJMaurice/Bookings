@@ -9,10 +9,10 @@ namespace Bookings.Domain
         public string Value { get; }
         private Name(string value) => Value = value;
         public static Name Create(string value) {
-            if (string.IsNullOrWhiteSpace(value) || value.Trim().Length > MaxLength) 
+            if (string.IsNullOrWhiteSpace(value) || value.Trim().Length > MaxLength)
                 throw new InvalidNameException();
-            
-            return new Name(value.Trim()); 
+
+            return new Name(value.Trim());
         }
     }
 }

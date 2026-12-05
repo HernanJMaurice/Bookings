@@ -1,5 +1,5 @@
-﻿using System.Linq.Expressions;
-using Bookings.Domain.Abstractions;
+﻿using Bookings.Domain.Abstractions;
+using System.Linq.Expressions;
 
 namespace Bookings.Domain.Specifications
 {

@@ -11,7 +11,7 @@ namespace Bookings.Domain
         private ResourceId(string value) => Value = value;
 
         public static ResourceId Create(string resourceId) {
-            if(string.IsNullOrWhiteSpace(resourceId) || resourceId.Trim().Length > MaxLength)
+            if (string.IsNullOrWhiteSpace(resourceId) || resourceId.Trim().Length > MaxLength)
                 throw new InvalidResourceException();
 
             return new ResourceId(resourceId.Trim());

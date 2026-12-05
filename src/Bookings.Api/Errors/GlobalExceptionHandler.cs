@@ -1,0 +1,109 @@
+﻿using Bookings.Api.Middleware;
+using Bookings.Domain.DomainExceptions;
+using FluentValidation;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
+
+namespace Bookings.Api.Errors
+{
+    // Convierte cualquier excepción en una respuesta ProblemDetails (§7) con la extensión "code".
+    public sealed class GlobalExceptionHandler : IExceptionHandler
+    {
+        private readonly IProblemDetailsService _problemDetailsService;
+        private readonly ILogger<GlobalExceptionHandler> _logger;
+
+        public GlobalExceptionHandler(IProblemDetailsService problemDetailsService, ILogger<GlobalExceptionHandler> logger) {
+            _problemDetailsService = problemDetailsService;
+            _logger = logger;
+        }
+
+        public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken) {
+            ProblemDetails problemDetails = exception switch
+            {
+                ValidationException validation => FromValidation(validation),
+                BadHttpRequestException badRequest => FromBadRequest(badRequest),
+                DomainException domain => FromDomain(domain),
+                _ => FromUnexpected(exception)
+            };
+
+            if (httpContext.Items[CorrelationIdMiddleware.HeaderName] is string correlationId)
+                problemDetails.Extensions["correlationId"] = correlationId;
+
+            httpContext.Response.StatusCode = problemDetails.Status ?? StatusCodes.Status500InternalServerError;
+
+            return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+            {
+                HttpContext = httpContext,
+                ProblemDetails = problemDetails,
+                Exception = exception
+            });
+        }
+
+        // FluentValidation → 400 con "errors" por campo (CA6)
+        private static ProblemDetails FromValidation(ValidationException exception) {
+            Dictionary<string, string[]> errors = exception.Errors
+                .GroupBy(e => ToCamelCase(e.PropertyName))
+                .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).Distinct().ToArray());
+
+            HttpValidationProblemDetails problem = new HttpValidationProblemDetails(errors)
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "La petición tiene errores de validación"
+            };
+            problem.Extensions["code"] = ApiErrorCodes.Validation;
+            return problem;
+        }
+
+        // JSON roto, tipos incorrectos o fecha sin offset → 400 con code propio
+        private static ProblemDetails FromBadRequest(BadHttpRequestException exception) {
+            ProblemDetails problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "El cuerpo de la petición no es válido",
+                Detail = "Revisa que el JSON esté bien formado y que cada campo tenga el tipo y el formato esperados."
+            };
+            problem.Extensions["code"] = ApiErrorCodes.InvalidBody;
+
+            if (exception.InnerException is JsonException { Path: { Length: > 2 } path } json) {
+                string field = ToCamelCase(path.TrimStart('$', '.'));
+                problem.Extensions["errors"] = new Dictionary<string, string[]> { [field] = [json.Message] };
+            }
+
+            return problem;
+        }
+
+        // Reglas del dominio → código estable "booking.*"
+        private static ProblemDetails FromDomain(DomainException exception) {
+            ProblemDetails problem = new ProblemDetails
+            {
+                Status = StatusFor(exception.Code),
+                Title = exception.Message
+            };
+            problem.Extensions["code"] = exception.Code;
+            return problem;
+        }
+        // Bug → 500 sin detalles internos (sí se loguea)
+        private ProblemDetails FromUnexpected(Exception exception) {
+            _logger.LogError(exception, "Unhandled exception");
+
+            ProblemDetails problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status500InternalServerError,
+                Title = "Ha ocurrido un error inesperado"
+            };
+            problem.Extensions["code"] = ApiErrorCodes.Unexpected;
+            return problem;
+        }
+
+        // Tabla código de dominio → HTTP (el resto de reglas del dominio son 400)
+        private static int StatusFor(string code) => code switch
+        {
+            BookingErrors.Codes.Overlap => StatusCodes.Status409Conflict,
+            BookingErrors.Codes.InvalidTransition => StatusCodes.Status422UnprocessableEntity,
+            _ => StatusCodes.Status400BadRequest
+        };
+
+        private static string ToCamelCase(string value) => JsonNamingPolicy.CamelCase.ConvertName(value);
+    }
+}

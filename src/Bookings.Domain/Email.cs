@@ -1,5 +1,5 @@
-﻿using System.Text.RegularExpressions;
-using Bookings.Domain.DomainExceptions;
+﻿using Bookings.Domain.DomainExceptions;
+using System.Text.RegularExpressions;
 
 namespace Bookings.Domain
 {
@@ -16,8 +16,7 @@ namespace Bookings.Domain
 
         private Email(string value) => Value = value;
 
-        public static Email Create(string value)
-        {
+        public static Email Create(string value) {
             if (string.IsNullOrWhiteSpace(value))
                 throw new InvalidEmailException();
 
