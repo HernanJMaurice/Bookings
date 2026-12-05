@@ -1,5 +1,8 @@
 ﻿using Bookings.Application.Abstractions;
 using Bookings.Application.Bookings.GetById;
+using Bookings.Application.Bookings.GetList;
+using Bookings.Application.Common;
+using Bookings.Domain.Abstractions;
 using Bookings.Domain;
 using Bookings.Domain.DomainExceptions;
 
@@ -24,6 +27,10 @@ namespace Bookings.Application.Tests.Bookings.GetById
                 LastId = id;
                 return Task.FromResult(_result);
             }
+
+            // No lo usan estos tests (es del listado, F2).
+            public Task<PagedResult<BookingListItemDto>> ListAsync(Specification<Booking> filter, BookingSort sort, int page, int pageSize, CancellationToken cancellationToken) =>
+                throw new NotImplementedException();
         }
 
         private static BookingDetailsDto SampleDto(Guid id) => new BookingDetailsDto(
