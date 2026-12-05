@@ -26,6 +26,7 @@ namespace Bookings.Api.Errors
                 BadHttpRequestException badRequest => FromBadRequest(badRequest),
                 DomainException domain => FromDomain(domain),
                 BookingNotFoundException notFound => FromNotFound(notFound),
+                ConcurrencyConflictException conflict => FromConcurrencyConflict(conflict),
                 _ => FromUnexpected(exception)
             };
 
@@ -94,6 +95,17 @@ namespace Bookings.Api.Errors
                 Title = exception.Message
             };
             problem.Extensions["code"] = ApiErrorCodes.BookingNotFound;
+            return problem;
+        }
+
+        // Otra petición cambió la misma reserva (xmin) → 409
+        private static ProblemDetails FromConcurrencyConflict(ConcurrencyConflictException exception) {
+            ProblemDetails problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = exception.Message
+            };
+            problem.Extensions["code"] = ApiErrorCodes.ConcurrencyConflict;
             return problem;
         }
 

@@ -7,5 +7,6 @@
         public const string InvalidBody = "request.invalid_body";
         public const string Unexpected = "unexpected";
         public const string BookingNotFound = "booking.not_found";
+        public const string ConcurrencyConflict = "booking.concurrency_conflict";
     }
 }

@@ -23,6 +23,14 @@ namespace Bookings.Api.Endpoints
                 .ProducesProblem(StatusCodes.Status400BadRequest)
                 .ProducesProblem(StatusCodes.Status404NotFound);
 
+            group.MapPost("/{id:guid}/confirm", ConfirmBooking)
+                .WithName("ConfirmBooking")
+                .Produces(StatusCodes.Status200OK)
+                .ProducesProblem(StatusCodes.Status400BadRequest)
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status409Conflict)
+                .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
             return app;
         }
 
@@ -44,6 +52,12 @@ namespace Bookings.Api.Endpoints
                     extensions: new Dictionary<string, object?> { ["code"] = ApiErrorCodes.BookingNotFound });
 
             return Results.Ok(booking);
+        }
+
+        private static async Task<IResult> ConfirmBooking(Guid id, ISender sender, CancellationToken cancellationToken) {
+            await sender.Send(new ConfirmBookingCommand(id), cancellationToken);
+
+            return Results.Ok();
         }
     }
 }
