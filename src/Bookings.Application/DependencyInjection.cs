@@ -1,4 +1,7 @@
-﻿using Bookings.Application.Behaviors;
+﻿using Bookings.Application.Abstractions;
+using Bookings.Application.Behaviors;
+using Bookings.Application.Bookings.IntegrationEvents;
+using Bookings.Domain.Events;
 using Bookings.Domain.Services;
 using FluentValidation;
 using Mediator;
@@ -15,6 +18,9 @@ namespace Bookings.Application
             services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
             services.AddScoped<BookingConfirmationService>();
+
+            services.AddScoped<IDomainEventHandler<BookingConfirmed>, BookingConfirmedHandler>();
+            services.AddScoped<IDomainEventHandler<BookingCancelled>, BookingCancelledHandler>();
 
             return services;
         }

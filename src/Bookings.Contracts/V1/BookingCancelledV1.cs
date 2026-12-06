@@ -10,5 +10,5 @@
         DateTimeOffset End,
         string CustomerEmail,
         string? Reason
-    );
+    ) : IIntegrationEvent;
 }

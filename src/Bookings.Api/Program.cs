@@ -4,6 +4,7 @@ using Bookings.Api.Errors;
 using Bookings.Api.Json;
 using Bookings.Api.Middleware;
 using Bookings.Application;
+using Bookings.Application.Abstractions;
 using Bookings.Infrastructure;
 using Bookings.Infrastructure.Persistence;
 using Bookings.Infrastructure.Persistence.Seeding;
@@ -31,6 +32,10 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 // Reloj real (en los tests se reemplaza por uno falso)
 builder.Services.AddSingleton(TimeProvider.System);
+
+// CorrelationId de la petición para Application (puerto ICorrelationContext): viaja dentro de los eventos de integración (§6.2, §7)
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICorrelationContext, HttpCorrelationContext>();
 
 // JSON: enums como texto ("Pending") y fechas obligatoriamente con offset
 builder.Services.ConfigureHttpJsonOptions(options => {

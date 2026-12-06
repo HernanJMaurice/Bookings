@@ -15,6 +15,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Bookings.Domain\Bookings.Domain.csproj" />
+    <!-- Decisión 105: los handlers de eventos de dominio traducen a los contratos de integración (§6.1, §6.2). -->
+    <ProjectReference Include="..\Bookings.Contracts\Bookings.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

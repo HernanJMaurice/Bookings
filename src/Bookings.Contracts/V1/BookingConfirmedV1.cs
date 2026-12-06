@@ -9,5 +9,5 @@
         DateTimeOffset Start,
         DateTimeOffset End,
         string CustomerEmail
-    );
+    ) : IIntegrationEvent;
 }
