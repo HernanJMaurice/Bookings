@@ -12,6 +12,8 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <!-- Se usa directamente (UseNpgsql, migraciones): declarada para que quien referencie este proyecto reciba la misma versión que EF Core (decisión 125). -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.34" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.11" />
     <!-- Fijado en 8.x (decisión 92): la 9 es comercial. -->
     <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.10" />

@@ -1,4 +1,4 @@
-using Bookings.Api.Binding;
+﻿using Bookings.Api.Binding;
 using Bookings.Api.Endpoints;
 using Bookings.Api.Errors;
 using Bookings.Api.Health;
@@ -109,3 +109,6 @@ app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthR
 app.MapBookingEndpoints();
 
 app.Run();
+
+// Los tests de integración usan WebApplicationFactory<Program>: con top-level statements la clase Program es interna.
+public partial class Program { }
