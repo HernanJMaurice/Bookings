@@ -1,0 +1,9 @@
+# Lo que no hace falta copiar al construir las imágenes (contexto = raíz del repo).
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/node_modules/
+**/*.user
+.git/
+tests/

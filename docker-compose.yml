@@ -1,3 +1,9 @@
+# Todo el sistema con un solo comando (CA12, §11.2):   docker compose up --build
+#   Api (Swagger):         http://localhost:5192/swagger
+#   Consola de RabbitMQ:   http://localhost:15672   (bookings / bookings)
+# Para desarrollar con "dotnet run", levantar solo la infraestructura:   docker compose up -d postgres rabbitmq
+# Es un compose de DESARROLLO/DEMO: credenciales en claro y Api en entorno Development (Swagger) (decisión 120).
+
 services:
   postgres:
     image: postgres:16
@@ -9,6 +15,12 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    # La Api y el Worker esperan a que la base acepte conexiones (si no, fallan al migrar).
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookings -d bookings"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -19,6 +31,58 @@ services:
     ports:
       - "5672:5672"     # el que usan las aplicaciones
       - "15672:15672"   # la consola web
+    # "Sano" cuando el puerto AMQP ya acepta conexiones (no solo cuando el proceso existe).
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Bookings.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # Dentro de Docker "localhost" es el propio contenedor: se usa el nombre del servicio.
+      ConnectionStrings__Bookings: "Host=postgres;Port=5432;Database=bookings;Username=bookings;Password=bookings"
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: "5672"
+      RabbitMq__VirtualHost: /
+      RabbitMq__Username: bookings
+      RabbitMq__Password: bookings
+      Database__MigrateOnStartup: "true"   # decisión 113
+      Database__SeedOnStartup: "true"      # datos de ejemplo la primera vez (la base vacía)
+      Cors__AllowedOrigins__0: "http://localhost:5173"
+    ports:
+      - "5192:8080"     # mismo puerto que con "dotnet run": una sola URL para el frontal y el README
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  worker:
+    build:
+      context: .
+      dockerfile: src/Bookings.Notifications.Worker/Dockerfile
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__Notifications: "Host=postgres;Port=5432;Database=bookings;Username=bookings;Password=bookings"
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: "5672"
+      RabbitMq__VirtualHost: /
+      RabbitMq__Username: bookings
+      RabbitMq__Password: bookings
+      Database__MigrateOnStartup: "true"   # decisión 113
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
 
 volumes:
   pgdata:
