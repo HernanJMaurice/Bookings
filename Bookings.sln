@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bookings.Application.Tests"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bookings.Contracts", "src\Bookings.Contracts\Bookings.Contracts.csproj", "{D8915CEF-7E10-21A6-D5BE-B3B1AC162633}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bookings.Notifications.Worker", "src\Bookings.Notifications.Worker\Bookings.Notifications.Worker.csproj", "{7A3C2E91-5B4D-4F8A-9C1E-3D6B8F2A4E57}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,10 @@ Global
 		{D8915CEF-7E10-21A6-D5BE-B3B1AC162633}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D8915CEF-7E10-21A6-D5BE-B3B1AC162633}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D8915CEF-7E10-21A6-D5BE-B3B1AC162633}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A3C2E91-5B4D-4F8A-9C1E-3D6B8F2A4E57}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A3C2E91-5B4D-4F8A-9C1E-3D6B8F2A4E57}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A3C2E91-5B4D-4F8A-9C1E-3D6B8F2A4E57}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A3C2E91-5B4D-4F8A-9C1E-3D6B8F2A4E57}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -67,6 +73,7 @@ Global
 		{9055A7E7-B35D-45B6-BB23-F09ED6A62234} = {AB9F8B77-0915-4912-A1F8-8484CCB648F8}
 		{8E02746E-1E22-41D4-B130-D0C424DD6A8D} = {0E33AD23-E7C1-49C8-BDC8-3804026C09CF}
 		{D8915CEF-7E10-21A6-D5BE-B3B1AC162633} = {AB9F8B77-0915-4912-A1F8-8484CCB648F8}
+		{7A3C2E91-5B4D-4F8A-9C1E-3D6B8F2A4E57} = {AB9F8B77-0915-4912-A1F8-8484CCB648F8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {52D515F8-04E8-4ED1-A1D8-97FE4B8C1941}
