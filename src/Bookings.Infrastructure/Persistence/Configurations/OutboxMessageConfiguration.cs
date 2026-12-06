@@ -27,6 +27,10 @@ namespace Bookings.Infrastructure.Persistence.Configurations
             builder.Property(m => m.CreatedAt).HasColumnName("created_at");
             builder.Property(m => m.ProcessedAt).HasColumnName("processed_at");
             builder.Property(m => m.RetryCount).HasColumnName("retry_count");
+            builder.Property(m => m.LastError)
+                .HasColumnName("last_error")
+                .HasMaxLength(OutboxMessage.LastErrorMaxLength);
+            builder.Property(m => m.NextAttemptAt).HasColumnName("next_attempt_at");
 
             builder.Property(m => m.CorrelationId)
                 .HasColumnName("correlation_id")

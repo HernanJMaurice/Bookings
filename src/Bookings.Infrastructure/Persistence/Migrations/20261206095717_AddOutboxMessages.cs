@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -9,12 +8,10 @@ namespace Bookings.Infrastructure.Persistence.Migrations
     public partial class AddOutboxMessages : Migration
     {
         /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
+        protected override void Up(MigrationBuilder migrationBuilder) {
             migrationBuilder.CreateTable(
                 name: "outbox_messages",
-                columns: table => new
-                {
+                columns: table => new {
                     event_id = table.Column<Guid>(type: "uuid", nullable: false),
                     message_type = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     message = table.Column<string>(type: "jsonb", nullable: false),
@@ -23,8 +20,7 @@ namespace Bookings.Infrastructure.Persistence.Migrations
                     retry_count = table.Column<int>(type: "integer", nullable: false),
                     correlation_id = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false)
                 },
-                constraints: table =>
-                {
+                constraints: table => {
                     table.PrimaryKey("pk_outbox_messages", x => x.event_id);
                 });
 
@@ -36,8 +32,7 @@ namespace Bookings.Infrastructure.Persistence.Migrations
         }
 
         /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
+        protected override void Down(MigrationBuilder migrationBuilder) {
             migrationBuilder.DropTable(
                 name: "outbox_messages");
         }

@@ -1,6 +1,7 @@
 using Bookings.Api.Binding;
 using Bookings.Api.Endpoints;
 using Bookings.Api.Errors;
+using Bookings.Api.Health;
 using Bookings.Api.Json;
 using Bookings.Api.Middleware;
 using Bookings.Application;
@@ -8,6 +9,7 @@ using Bookings.Application.Abstractions;
 using Bookings.Infrastructure;
 using Bookings.Infrastructure.Persistence;
 using Bookings.Infrastructure.Persistence.Seeding;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
@@ -103,7 +105,7 @@ if (app.Environment.IsDevelopment()) {
 app.UseCors("Frontend");
 
 // ───────────── 4. Endpoints ─────────────
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync });
 app.MapBookingEndpoints();
 
 app.Run();

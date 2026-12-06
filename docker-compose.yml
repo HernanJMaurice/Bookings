@@ -12,6 +12,10 @@ services:
 
   rabbitmq:
     image: rabbitmq:3-management
+    environment:
+      # Usuario propio: "guest" solo puede conectarse desde dentro del contenedor.
+      RABBITMQ_DEFAULT_USER: bookings
+      RABBITMQ_DEFAULT_PASS: bookings
     ports:
       - "5672:5672"     # el que usan las aplicaciones
       - "15672:15672"   # la consola web

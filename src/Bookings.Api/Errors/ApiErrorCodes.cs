@@ -15,7 +15,8 @@
         public const string Failed = "request.failed";
 
         // Código para los errores que genera ASP.NET Core sin excepción (rutas inexistentes, método o Content-Type no admitidos).
-        public static string ForStatus(int status) => status switch {
+        public static string ForStatus(int status) => status switch
+        {
             StatusCodes.Status404NotFound => NotFound,
             StatusCodes.Status405MethodNotAllowed => MethodNotAllowed,
             StatusCodes.Status415UnsupportedMediaType => UnsupportedMediaType,
