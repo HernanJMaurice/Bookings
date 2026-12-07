@@ -107,6 +107,11 @@ namespace Bookings.Api.Errors
                 Title = exception.Message
             };
             problem.Extensions["code"] = exception.Code;
+
+            // Si la regla es de un campo de la petición, también va en "errors" (como los de FluentValidation).
+            if (DomainErrorFields.TryGetField(exception.Code, out string? field))
+                problem.Extensions["errors"] = new Dictionary<string, string[]> { [field] = [exception.Message] };
+
             return problem;
         }
 
