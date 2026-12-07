@@ -1,0 +1,49 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 520px;
+}
+
+.form textarea {
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+
+.form textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.danger,
+.secondary {
+  padding: 0.5rem 1.25rem;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.danger {
+  border: none;
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.secondary {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+}
+
+.danger:disabled,
+.secondary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

@@ -4,6 +4,7 @@ import { ApiError } from '../../../api/apiError'
 import { ErrorAlert } from '../../../components/ErrorAlert/ErrorAlert'
 import { Loading } from '../../../components/Loading/Loading'
 import { useBookingQuery } from '../../../queries/bookings'
+import { BookingActions } from './BookingActions'
 import { BookingDetails } from './BookingDetails'
 
 export function BookingDetailsPage(): ReactElement {
@@ -17,7 +18,7 @@ export function BookingDetailsPage(): ReactElement {
       </p>
       {booking.isPending && <Loading text="Cargando la reserva…" />}
       {booking.isError && (isNotFound(booking.error) ? <h1>La reserva no existe</h1> : <ErrorAlert error={booking.error} />)}
-      {booking.isSuccess && <BookingDetails booking={booking.data} />}
+      {booking.isSuccess && <BookingDetails booking={booking.data} actions={<BookingActions booking={booking.data} />} />}
     </section>
   )
 }
