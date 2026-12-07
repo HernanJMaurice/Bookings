@@ -10,9 +10,14 @@ interface RouteOptions {
   url: string
 }
 
+export interface ExtraRoute {
+  path: string
+  element: ReactElement
+}
+
 // Monta una página como en la app (cliente de la Api, caché y router), pero con un cliente falso
 // y una caché nueva por test, sin reintentos (un fallo se ve enseguida).
-export function renderPage(page: ReactElement, client: BookingsClient, route: RouteOptions): RenderResult {
+export function renderPage(page: ReactElement, client: BookingsClient, route: RouteOptions, extraRoutes: readonly ExtraRoute[] = []): RenderResult {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 
   return render(
@@ -21,6 +26,9 @@ export function renderPage(page: ReactElement, client: BookingsClient, route: Ro
         <MemoryRouter initialEntries={[route.url]}>
           <Routes>
             <Route path={route.path} element={page} />
+            {extraRoutes.map((extra) => (
+              <Route key={extra.path} path={extra.path} element={extra.element} />
+            ))}
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>

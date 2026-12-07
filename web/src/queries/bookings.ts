@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from '@tanstack/react-query'
 import { useBookingsClient } from '../api/useBookingsClient'
 import type { BookingListQuery } from '../model/bookings/GetList/BookingListQuery'
 import type { BookingPage } from '../model/bookings/GetList/BookingPage'
@@ -20,6 +20,8 @@ export function useBookingsQuery(query: BookingListQuery): UseQueryResult<Bookin
   return useQuery({
     queryKey: bookingKeys.list(query),
     queryFn: ({ signal }) => bookingsClient.getBookings(query, signal),
+    // Al cambiar de página, filtro u orden, la tabla sigue mostrando la página anterior hasta que llega la nueva.
+    placeholderData: keepPreviousData,
   })
 }
 
